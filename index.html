@@ -6,33 +6,214 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Phone Market MM</title>
 <style>
-body {
-  margin: 0;
-  background: #f4f6fa;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
-header {
-  background: #172554;
-  color: white;
-  padding: 25px;
-}
-.card {
-  background: white;
-  margin: 25px 15px;
-  padding: 25px;
-  border-radius: 12px;
-}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#222}
+header{background:#172554;color:white;padding:20px;text-align:center}
+.container{max-width:650px;margin:20px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 10px #0001}
+input{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:7px;background:#2563eb;color:white;font-size:16px}
+.google{background:#db4437}
+.phone{background:#059669}
+.logout{background:#dc2626}
+#message{color:#d00;overflow-wrap:anywhere}
+#userInfo{display:none}
+.product{border:1px solid #eee;padding:12px;margin-top:10px;border-radius:8px}
+footer{text-align:center;padding:20px;color:#777}
 </style>
 </head>
 <body>
+
 <header>
 <h2>📱 Phone Market MM</h2>
-<p>ဖုန်းအရောင်းအဝယ်ဈေးကွက်</p>
+<p>Phone Trading Market</p>
 </header>
+
+<div class="container">
+
 <div class="card">
-<h2>ကြိုဆိုပါတယ်</h2>
-<p>Website အလုပ်လုပ်နေပါပြီ။</p>
+<h3>ကြိုဆိုပါတယ်</h3>
+<p>ဖုန်းအသစ်နှင့် ဖုန်းအဟောင်းများကို ရှာဖွေဝယ်ယူနိုင်ပါပြီ။</p>
 </div>
+
+<div class="card" id="loginBox">
+<h3>Login ဝင်ရန်</h3>
+
+<button class="google" id="googleBtn">
+Google Account ဖြင့် Login
+</button>
+
+<hr>
+
+<h3>ဖုန်းနံပါတ်ဖြင့် Login</h3>
+<input id="phoneNumber" type="tel" placeholder="+959xxxxxxxxx">
+
+<div id="recaptcha-container"></div>
+
+<button class="phone" id="sendOtpBtn">OTP ပို့ရန်</button>
+
+<div id="otpArea" style="display:none">
+<input id="otpCode" type="text" placeholder="SMS မှ OTP Code ထည့်ပါ">
+<button id="verifyOtpBtn">OTP အတည်ပြုမည်</button>
+</div>
+
+<p id="message"></p>
+</div>
+
+<div class="card" id="userInfo">
+<h3>Login အောင်မြင်ပါပြီ။</h3>
+<p id="userName"></p>
+<p id="userContact"></p>
+<button class="logout" id="logoutBtn">Logout</button>
+</div>
+
+<div class="card">
+<h3>📱 ဖုန်းအရောင်းအဝယ်</h3>
+<div class="product">
+<h3>iPhone 13 Pro</h3>
+<p>ဖုန်းအချက်အလက် မကြာမီ ထည့်သွင်းပါမည်။</p>
+</div>
+<div class="product">
+<h3>Samsung Galaxy</h3>
+<p>ဖုန်းအချက်အလက် မကြာမီ ထည့်သွင်းပါမည်။</p>
+</div>
+</div>
+
+</div>
+
+<footer>Phone Market MM © 2026</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCH6NQPisOUF0ARGKwkH-fH-hBOBzSpJAdSI",
+  authDomain: "phone-market-mm-1c834.firebaseapp.com",
+  projectId: "phone-market-mm-1c834",
+  storageBucket: "phone-market-mm-1c834.firebasestorage.app",
+  messagingSenderId: "933248586660",
+  appId: "1:933248586660:web:132e1f4fe1dfe3394d2731",
+  measurementId: "G-G2J8GK0QNS"
+};
+
+const message = document.getElementById("message");
+function showMessage(text){
+  message.textContent = text;
+}
+
+try {
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+
+  auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+    .catch(error => showMessage(error.code + ": " + error.message));
+
+  // Login အခြေအနေ စစ်ဆေးခြင်း
+  auth.onAuthStateChanged(user => {
+    if(user){
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("userInfo").style.display = "block";
+      document.getElementById("userName").textContent =
+        "အမည်: " + (user.displayName || "အသုံးပြုသူ");
+      document.getElementById("userContact").textContent =
+        "Email / Phone: " + (user.email || user.phoneNumber || "");
+    } else {
+      document.getElementById("loginBox").style.display = "block";
+      document.getElementById("userInfo").style.display = "none";
+    }
+  });
+
+  // Google Redirect ပြန်လာမှု
+  auth.getRedirectResult()
+    .then(result => {
+      if(result && result.user){
+        showMessage("Google Login အောင်မြင်ပါပြီ။");
+      }
+    })
+    .catch(error => {
+      showMessage("Google Error: " + error.code + " - " + error.message);
+    });
+
+  // Google Login
+  document.getElementById("googleBtn").addEventListener("click", async () => {
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({prompt:"select_account"});
+      await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+      await auth.signInWithRedirect(provider);
+    } catch(error) {
+      showMessage("Google Error: " + error.code + " - " + error.message);
+    }
+  });
+
+  // Phone OTP ပို့ခြင်း
+  document.getElementById("sendOtpBtn").addEventListener("click", async () => {
+    try {
+      const phone = document.getElementById("phoneNumber").value.trim();
+
+      if(!phone){
+        showMessage("ဖုန်းနံပါတ် ထည့်ပေးပါ။");
+        return;
+      }
+
+      if(!window.recaptchaVerifier){
+        window.recaptchaVerifier = new firebase.auth.RecaptchaVerifier(
+          "recaptcha-container",
+          {size:"normal"}
+        );
+        await window.recaptchaVerifier.render();
+      }
+
+      window.confirmationResult = await auth.signInWithPhoneNumber(
+        phone,
+        window.recaptchaVerifier
+      );
+
+      document.getElementById("otpArea").style.display = "block";
+      showMessage("OTP ပို့ပြီးပါပြီ။ SMS ကိုစစ်ဆေးပါ။");
+
+    } catch(error) {
+      showMessage("OTP Error: " + error.code + " - " + error.message);
+      if(window.recaptchaVerifier){
+        window.recaptchaVerifier.clear();
+        window.recaptchaVerifier = null;
+      }
+    }
+  });
+
+  // OTP အတည်ပြုခြင်း
+  document.getElementById("verifyOtpBtn").addEventListener("click", async () => {
+    try {
+      const code = document.getElementById("otpCode").value.trim();
+
+      if(!window.confirmationResult){
+        showMessage("OTP အရင်တောင်းပေးပါ။");
+        return;
+      }
+
+      await window.confirmationResult.confirm(code);
+      showMessage("Login အောင်မြင်ပါပြီ။");
+
+    } catch(error) {
+      showMessage("OTP Error: " + error.code + " - " + error.message);
+    }
+  });
+
+  // Logout
+  document.getElementById("logoutBtn").addEventListener("click", async () => {
+    try {
+      await auth.signOut();
+      showMessage("Logout အောင်မြင်ပါပြီ။");
+    } catch(error) {
+      showMessage(error.message);
+    }
+  });
+
+} catch(error) {
+  showMessage("Firebase Error: " + error.message);
+}
+</script>
+
 </body>
 </html>
